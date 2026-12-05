@@ -73,15 +73,28 @@ class ChatService:
         original_language = "en"
         orchestrator_message = message
 
+        config = run_config("chat", thread_id, tracer, user_id, self.tags)
+
         if self.language_service is not None:
+            state = await self.orchestrator.aget_state(config)
+            saved_language = (state.values or {}).get("language")
+
             language_result = await self.language_service.prepare_input(message)
             orchestrator_message = language_result.english_text
-            original_language = language_result.language
+            original_language = saved_language or language_result.language
+
+        input_data = {
+            "messages": [{"role": "user", "content": orchestrator_message}],
+            "findings": {},
+        }
+
+        if self.language_service is not None:
+            input_data["language"] = original_language
 
         result = await self.orchestrator.ainvoke(
             # The empty findings clear the last question's evidence (see merge_findings).
-            {"messages": [{"role": "user", "content": orchestrator_message}], "findings": {}},
-            run_config("chat", thread_id, tracer, user_id, self.tags),
+            input_data,
+            config,
             context=FarmerContext(user_id=user_id),
         )
         if self.observability is not None and trace_id is not None:
