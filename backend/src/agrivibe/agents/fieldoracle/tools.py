@@ -21,9 +21,12 @@ def format_passages(docs: list[Document]) -> str:
     blocks = []
     for doc in docs:
         meta = doc.metadata
-        header = f"[{doc.id}] {meta['source']}, page {meta['page']}"
+        source = meta.get("source", "unknown source")
+        page = meta.get("page", "unknown")
+        header = f"[{doc.id}] {source}, page {page}"
         blocks.append(header + "\n" + doc.page_content)
     return "\n\n".join(blocks)
+
 
 
 def make_search_tool(vector_store: VectorStore, k: int, reranker: Reranker | None = None) -> BaseTool:
