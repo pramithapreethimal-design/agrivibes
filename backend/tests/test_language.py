@@ -4,7 +4,11 @@ from types import SimpleNamespace
 
 from langchain_core.messages import AIMessage, HumanMessage
 
-from agrivibe.service.language import LanguageAnalysis, LanguageService
+from agrivibe.service.language import (
+    LanguageAnalysis,
+    LanguageService,
+    find_missing_values,
+)
 from agrivibe.service.chatting import ChatService
 
 
@@ -126,11 +130,17 @@ def test_does_not_translate_english_answer():
 class FakeOrchestrator:
     """Returns a predefined answer and records the message it receives."""
 
-    def __init__(self):
+    def __init__(self, saved_language=None):
         self.received = None
+        self.saved_language = saved_language
 
     async def aget_state(self, config):
-        return SimpleNamespace(values={})
+        values = {}
+
+        if self.saved_language is not None:
+            values["language"] = self.saved_language
+
+        return SimpleNamespace(values=values)
 
     async def ainvoke(self, input, config, context):
         self.received = input
@@ -169,20 +179,202 @@ def test_chat_service_integrates_language_layer():
         )
     )
 
-    # Orchestrator should receive the English translation.
     assert (
         orchestrator.received["messages"][0]["content"]
         == "My paddy field has too much water."
     )
 
-    # Original language should be saved in conversation state.
+    assert orchestrator.received["language"] == "singlish"
+    assert response.message == original_message
+    assert response.answer == "Translated answer"
+    assert response.language == "singlish"
+    assert len(language_model.received) == 1
+
+
+def test_switches_from_singlish_to_english():
+    """A clear English message should switch the conversation to English."""
+
+    expected = LanguageAnalysis(
+        language="en",
+        english_text="How much fertilizer should I apply?",
+        is_uncertain=False,
+    )
+
+    language_model = FakeLanguageModel(expected)
+    language_service = LanguageService(language_model)
+
+    orchestrator = FakeOrchestrator(saved_language="singlish")
+
+    chat_service = ChatService(
+        orchestrator,
+        language_service=language_service,
+    )
+
+    response = asyncio.run(
+        chat_service.chat(
+            message="How much fertilizer should I apply?",
+            user_id="farmer-001",
+        )
+    )
+
+    assert orchestrator.received["language"] == "en"
+    assert (
+        orchestrator.received["messages"][0]["content"]
+        == "How much fertilizer should I apply?"
+    )
+    assert response.language == "en"
+    assert response.answer == "Your field needs attention."
+
+    # English answers should not be translated.
+    assert len(language_model.received) == 0
+
+
+def test_switches_from_sinhala_to_singlish():
+    """A clear Singlish message should replace the saved Sinhala language."""
+
+    expected = LanguageAnalysis(
+        language="singlish",
+        english_text="When should I apply fertilizer?",
+        is_uncertain=False,
+    )
+
+    language_model = FakeLanguageModel(expected)
+    language_service = LanguageService(language_model)
+
+    orchestrator = FakeOrchestrator(saved_language="si")
+
+    chat_service = ChatService(
+        orchestrator,
+        language_service=language_service,
+    )
+
+    response = asyncio.run(
+        chat_service.chat(
+            message="Pohora danna one kawadada?",
+            user_id="farmer-001",
+        )
+    )
+
+    assert orchestrator.received["language"] == "singlish"
+    assert response.language == "singlish"
+    assert response.answer == "Translated answer"
+    assert len(language_model.received) == 1
+
+
+def test_uncertain_message_retains_previous_language():
+    """An unclear message should retain the previous conversation language."""
+
+    expected = LanguageAnalysis(
+        language="en",
+        english_text="1",
+        is_uncertain=True,
+    )
+
+    language_model = FakeLanguageModel(expected)
+    language_service = LanguageService(language_model)
+
+    orchestrator = FakeOrchestrator(saved_language="singlish")
+
+    chat_service = ChatService(
+        orchestrator,
+        language_service=language_service,
+    )
+
+    response = asyncio.run(
+        chat_service.chat(
+            message="1",
+            user_id="farmer-001",
+        )
+    )
+
+    # The orchestrator should retain the previous language.
     assert orchestrator.received["language"] == "singlish"
 
-    # API response should preserve the farmer's original message.
-    assert response.message == original_message
+    # The original unclear message should be preserved.
+    assert orchestrator.received["messages"][0]["content"] == "1"
 
-    # Final answer should be translated into the original language.
+    # Current detected language remains English/uncertain.
+    assert response.language == "en"
+
+    # The answer should use the saved Singlish language.
     assert response.answer == "Translated answer"
-
-    # Language model should be called once for answer translation.
     assert len(language_model.received) == 1
+
+
+def test_uncertain_message_without_history_defaults_to_english():
+    """An unclear first message should use English as the default."""
+
+    expected = LanguageAnalysis(
+        language="en",
+        english_text="1",
+        is_uncertain=True,
+    )
+
+    language_model = FakeLanguageModel(expected)
+    language_service = LanguageService(language_model)
+
+    orchestrator = FakeOrchestrator()
+
+    chat_service = ChatService(
+        orchestrator,
+        language_service=language_service,
+    )
+
+    response = asyncio.run(
+        chat_service.chat(
+            message="1",
+            user_id="farmer-001",
+        )
+    )
+
+    assert orchestrator.received["language"] == "en"
+    assert response.language == "en"
+    assert response.answer == "Your field needs attention."
+
+    # No translation is needed for the English default.
+    assert len(language_model.received) == 0
+
+
+def test_detects_changed_number():
+    original = "Apply 20 mm of water."
+    translated = "10 mm wathura yodanna."
+
+    missing = find_missing_values(original, translated)
+
+    assert "20" in missing
+
+
+def test_detects_missing_field_id():
+    original = "Check field SL-PADDY-MINNERIYA."
+    translated = "Field eka check karanna."
+
+    missing = find_missing_values(original, translated)
+
+    assert "SL-PADDY-MINNERIYA" in missing
+
+
+def test_preserves_decimal_values():
+    original = "Apply 2.5 kg of fertilizer."
+    translated = "2.5 kg fertilizer yodanna."
+
+    missing = find_missing_values(original, translated)
+
+    assert missing == []
+
+
+def test_preserves_percentage_values():
+    original = "The moisture level is 15%."
+    translated = "Moisture level eka 15%."
+
+    missing = find_missing_values(original, translated)
+
+    assert missing == []
+
+
+def test_detects_missing_duplicate_numbers():
+    original = "Apply 20 mm today and 20 mm tomorrow."
+    translated = "Ada 20 mm wathura yodanna."
+
+    missing = find_missing_values(original, translated)
+
+    assert missing == ["20"]

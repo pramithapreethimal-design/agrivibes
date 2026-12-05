@@ -65,12 +65,15 @@ class ChatService:
         """
         thread_id = thread_id or str(uuid4())
         trace_id, tracer = None, self.tracer
+
         if self.observability is not None:
             trace_id, tracer = self.observability.new_trace()
+
         events = start_recording()  # guardrails and tool errors append here during the run
 
         # Language Layer: detect the original language and prepare English input.
         original_language = "en"
+        detected_language = "en"
         orchestrator_message = message
 
         config = run_config("chat", thread_id, tracer, user_id, self.tags)
@@ -80,8 +83,16 @@ class ChatService:
             saved_language = (state.values or {}).get("language")
 
             language_result = await self.language_service.prepare_input(message)
+
             orchestrator_message = language_result.english_text
-            original_language = saved_language or language_result.language
+            detected_language = language_result.language
+
+            # Retain the previous language only when the current message
+            # cannot be confidently classified.
+            if language_result.is_uncertain and saved_language:
+                original_language = saved_language
+            else:
+                original_language = detected_language
 
         input_data = {
             "messages": [{"role": "user", "content": orchestrator_message}],
@@ -97,10 +108,11 @@ class ChatService:
             config,
             context=FarmerContext(user_id=user_id),
         )
+
         if self.observability is not None and trace_id is not None:
             self.observability.record_events(trace_id, events)
 
-        # Language Layer: translate the final answer into the farmer's original language.
+        # Language Layer: translate the final answer into the farmer's response language.
         answer = result["messages"][-1].text
 
         if self.language_service is not None:
@@ -114,6 +126,7 @@ class ChatService:
             user_id=user_id,
             thread_id=thread_id,
             answer=answer,
+            language=detected_language,
             tools_called=tools_called(current_turn(result["messages"])),
             requirements=result.get("requirements"),
             findings=result.get("findings") or {},

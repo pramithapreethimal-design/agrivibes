@@ -1,6 +1,7 @@
+
 """Bodies for POST /chat."""
 
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
@@ -41,6 +42,14 @@ class ChatResponse(BaseModel):
     user_id: str
     thread_id: str = Field(description="The conversation this reply belongs to. Send it back to continue.")
     answer: str
+
+    language: Literal["si", "en", "singlish"] = Field(
+        description=(
+            "The language detected in the farmer's original message: "
+            "si for Sinhala, en for English, singlish for Romanized Sinhala."
+        )
+    )
+
     tools_called: list[str] = Field(
         description="Every tool the orchestrator called for this message, in order. The specialists are the ask_* tools."
     )

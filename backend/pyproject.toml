@@ -32,3 +32,7 @@ testpaths = ["tests"]
 
 [tool.ruff]
 line-length = 120
+
+[tool.uv.build-backend]
+module-name = "agrivibe"
+module-root = "src"

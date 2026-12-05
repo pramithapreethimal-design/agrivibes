@@ -1,0 +1,54 @@
+{
+  "terms": [
+    {
+      "english": "Paddy",
+      "sinhala": "වී",
+      "singlish": "wee"
+    },
+    {
+      "english": "Paddy field",
+      "sinhala": "කුඹුර",
+      "singlish": "kumbura"
+    },
+    {
+      "english": "Seedling",
+      "sinhala": "පැළ",
+      "singlish": "pela"
+    },
+    {
+      "english": "Transplanting",
+      "sinhala": "පැළ සිටුවීම",
+      "singlish": "pela situweema"
+    },
+    {
+      "english": "Fertilizer",
+      "sinhala": "පොහොර",
+      "singlish": "pohora"
+    },
+    {
+      "english": "Top dressing",
+      "sinhala": "මතුපිට පොහොර යෙදීම",
+      "singlish": "mathupita pohora yedheema"
+    },
+    {
+      "english": "Irrigation",
+      "sinhala": "ජල සැපයුම",
+      "singlish": "jala sapayuma"
+    },
+    {
+      "english": "Drainage",
+      "sinhala": "ජලය බැස යාම",
+      "singlish": "jalaya basa yaama"
+    },
+    {
+      "english": "Pest",
+      "sinhala": "පළිබෝධකයා",
+      "singlish": "palibodhakaya"
+    },
+    {
+      "english": "Weed",
+      "sinhala": "වල් පැළෑටි",
+      "singlish": "wal pelaeti"
+    }
+  ]
+}
