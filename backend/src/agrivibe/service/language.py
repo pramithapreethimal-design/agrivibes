@@ -1,8 +1,9 @@
-
 """Detect farmer language and translate messages for the AgriVibe agents."""
 
 import json
+import logging
 import re
+
 from collections import Counter
 from importlib.resources import files
 from typing import Literal
@@ -11,8 +12,9 @@ from langchain_core.language_models import BaseChatModel
 from pydantic import BaseModel, Field
 
 
-Language = Literal["si", "en", "singlish"]
+logger = logging.getLogger(__name__)
 
+Language = Literal["si", "en", "singlish"]
 
 def load_farm_glossary() -> list[dict[str, str]]:
     """Load the editable agricultural glossary."""
@@ -235,6 +237,11 @@ Important rules:
         )
 
         if missing_values:
+            logger.warning(
+                "Translation verification failed. Missing values: %s",
+                missing_values,
+            )
+
             return (
                 answer
                 + "\n\n(Note: I’m showing this answer in English "

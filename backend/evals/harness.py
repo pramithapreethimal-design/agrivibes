@@ -52,7 +52,7 @@ def load_items(subset: str) -> list[Item]:
     """The golden items: 'smoke' (CI), 'full' (everything), or one item id."""
     items = [
     Item(**json.loads(line))
-    for line in GOLDEN.read_text(encoding="utf-8").splitlines()
+    for line in GOLDEN.read_text(encoding="utf-8-sig").splitlines()
     if line.strip()
 ]
     if subset == "full":
