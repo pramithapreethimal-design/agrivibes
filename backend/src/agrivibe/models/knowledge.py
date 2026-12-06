@@ -1,8 +1,14 @@
+
 """Bodies for POST /documents and POST /search."""
+
+from datetime import date
+from typing import Literal
 
 from pydantic import BaseModel, Field
 
 from agrivibe.db.vectorstore import Category
+
+DocumentStatus = Literal["current", "old"]
 
 
 class IndexResponse(BaseModel):
@@ -11,6 +17,8 @@ class IndexResponse(BaseModel):
     doc_id: str
     filename: str
     category: Category
+    status: DocumentStatus
+    effective_from: date
     pages: int
     chunks: int
 
@@ -22,7 +30,8 @@ class SearchRequest(BaseModel):
     category: Category | None = None
     k: int = Field(default=4, ge=1, le=20)
     rerank: bool = Field(
-        default=True, description="Re-score the vector hits with the cross-encoder. False keeps vector order."
+        default=True,
+        description="Re-score the vector hits with the cross-encoder. False keeps vector order.",
     )
 
 
@@ -35,7 +44,8 @@ class Source(BaseModel):
     category: Category
     text: str
     rerank_score: float | None = Field(
-        default=None, description="The cross-encoder's score for this chunk. None when reranking is off."
+        default=None,
+        description="The cross-encoder's score for this chunk. None when reranking is off.",
     )
 
 

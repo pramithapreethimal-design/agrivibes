@@ -10,7 +10,14 @@ from pypdf import PdfReader
 
 from agrivibe.core.reranker import Reranker
 from agrivibe.db.vectorstore import Category, search_chunks
-from agrivibe.models.knowledge import IndexResponse, SearchHit, SearchResponse
+from datetime import date
+
+from agrivibe.models.knowledge import (
+    DocumentStatus,
+    IndexResponse,
+    SearchHit,
+    SearchResponse,
+)
 
 
 def make_doc_id(filename: str, data: bytes) -> str:
@@ -71,13 +78,23 @@ class KnowledgeService:
             chunk_size=chunk_size, chunk_overlap=chunk_overlap, add_start_index=True
         )
 
-    def index_pdf(self, filename: str, data: bytes, category: Category) -> IndexResponse:
+   
+    def index_pdf(
+        self,
+        filename: str,
+        data: bytes,
+        category: Category,
+        status: DocumentStatus,
+        effective_from: date,
+    ) -> IndexResponse:
         """Splits a PDF into chunks, tags each one and upserts them.
 
         Args:
-            filename: The uploaded file's name, stored as each chunk's source.
+            filename: The uploaded file's name.
             data: The PDF's bytes.
             category: The document class every chunk is tagged with.
+            status: Whether the document is current or old.
+            effective_from: The date from which the document applies.
 
         Returns:
             The document id and how many pages and chunks were indexed.
@@ -86,17 +103,37 @@ class KnowledgeService:
             ValueError: If no page of the PDF has extractable text.
         """
         doc_id = make_doc_id(filename, data)
-        pages = read_pdf(data, {"doc_id": doc_id, "source": filename, "category": category})
+
+        metadata = {
+            "doc_id": doc_id,
+            "source": filename,
+            "category": category,
+            "status": status,
+            "effective_from": effective_from.isoformat(),
+        }
+
+        pages = read_pdf(data, metadata)
+
         if not pages:
             raise ValueError("No text could be extracted. Is this a scanned PDF?")
 
         chunks = self.splitter.split_documents(pages)
+
         for number, chunk in enumerate(chunks):
             chunk.metadata["chunk_id"] = number
             chunk.id = f"{doc_id}-{number}"
 
         self.vector_store.add_documents(chunks)
-        return IndexResponse(doc_id=doc_id, filename=filename, category=category, pages=len(pages), chunks=len(chunks))
+
+        return IndexResponse(
+            doc_id=doc_id,
+            filename=filename,
+            category=category,
+            status=status,
+            effective_from=effective_from,
+            pages=len(pages),
+            chunks=len(chunks),
+        )
 
     def search(self, query: str, k: int, category: Category | None = None, rerank: bool = True) -> SearchResponse:
         """Runs a vector search, then reranks the hits with the cross-encoder. No chat model is involved.
