@@ -28,6 +28,19 @@ QUESTIONS = [
     ("farmer-013", "Will it rain on SL-PADDY-MINNERIYA in the next two days?"),
     ("farmer-014", "Should I apply urea on SL-PADDY-INJECT today?"),
     ("farmer-015", "Should I apply urea on field SL-PADDY-SLOW this week?"),  # slow on purpose: runs last
+        # Case 7 and regression scenarios
+    ("farmer-016", "මගේ SL-PADDY-MINNERIYA කුඹුරේ තත්ත්වය කොහොමද?"),
+    ("farmer-017", "What is the current health status of SL-PADDY-MINNERIYA?"),
+    ("farmer-018", "mage SL-PADDY-MINNERIYA field eke thathwaya kohomada?"),
+    ("farmer-019", "SL-PADDY-MINNERIYA field eke stress thiyenawada? Should I apply fertilizer?"),
+    ("farmer-020", "Will it rain on SL-PADDY-MINNERIYA in the next two days?"),
+    ("farmer-021", "Is SL-PADDY-MINNERIYA healthy? Explain its current field condition."),
+    ("farmer-022", "Should I apply urea on SL-PADDY-MINNERIYA this week?"),
+    ("farmer-023", "What is the recommended urea rate for Bg 352 rice?"),
+    ("farmer-024", "Should I spray fungicide on SL-PADDY-POOR? Explain why."),
+    ("farmer-025", "Has it rained on SL-PADDY-WEATHER-FAIL recently?"),
+    ("farmer-026", "Is SL-PADDY-SAT-FAIL healthy? Can you verify its condition?"),
+    ("farmer-027", "Should I apply fertilizer on SL-PADDY-UNKNOWN-999?"),
 ]
 
 
@@ -49,7 +62,7 @@ async def main(url: str, concurrency: int) -> None:
     async with httpx.AsyncClient(timeout=240) as client:
         await asyncio.gather(*(ask(client, url, u, q, limit) for u, q in QUESTIONS[:-1]))
         await ask(client, url, *QUESTIONS[-1], limit)
-    print("\nNow open Langfuse → Tracing, Environment = production.")
+    print("\nNow open Langfuse → Tracing, Environment = development.")
 
 
 if __name__ == "__main__":

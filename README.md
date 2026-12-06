@@ -46,3 +46,4 @@ cd backend && uv run pytest
 cd frontend && uv run pytest
 cd fieldsat && uv run pytest
 ```
+uv run python scripts/traffic.py --url http://localhost:8000

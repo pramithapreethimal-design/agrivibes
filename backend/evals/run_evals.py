@@ -44,23 +44,34 @@ class Runner:
             # service.tracer before its first await, so concurrent items can't swap it mid-call.
             service.tracer = CallbackHandler(public_key=self.settings.langfuse_public_key)
         reply = await service.chat(item.input, user_id=f"eval-{item.id}-{tag}")
-        return {"answer": reply.answer, "tools": reply.tools_called, "evidence": evidence_text(reply.findings),
+        return {"answer": reply.answer,"language": reply.language, "tools": reply.tools_called, "evidence": evidence_text(reply.findings),
                 "guardrails": reply.guardrails}
 
     async def score(self, item: Item, output: dict) -> dict[str, tuple[bool, str]]:
-        checks = deterministic_checks(item, output["answer"], output["tools"])
+        checks = deterministic_checks(
+    item,
+    output["answer"],
+    output["tools"],
+    output["language"],
+)
         if all(ok for ok, _ in checks.values()):  # the judge only scores what code can't
             verdict = await self.judge.grade(item.input, output["answer"], item.rubric, output["evidence"])
             checks["judge"] = (verdict.passed, verdict.reason)
         else:
             checks["judge"] = (False, "skipped: a deterministic check failed")
         return checks
-
-
 def item_result(item: Item, output: dict, checks: dict) -> dict:
-    return {"pass": all(ok for ok, _ in checks.values()), "answer": output["answer"], "tools": output["tools"],
-            "guardrails": output["guardrails"], "checks": {k: {"pass": ok, "reason": r} for k, (ok, r) in checks.items()}}
-
+    return {
+        "pass": all(ok for ok, _ in checks.values()),
+        "answer": output["answer"],
+        "language": output["language"],
+        "tools": output["tools"],
+        "guardrails": output["guardrails"],
+        "checks": {
+            k: {"pass": ok, "reason": r}
+            for k, (ok, r) in checks.items()
+        },
+    }
 
 def errored(item: Item, reason: str) -> dict:
     return {"pass": False, "answer": "", "tools": [], "guardrails": [], "checks": {"error": {"pass": False, "reason": reason}}}
@@ -118,8 +129,13 @@ def upload_golden(langfuse, items: list[Item]) -> None:
     for item in items:
         langfuse.create_dataset_item(
             dataset_name=DATASET, id=item.id, input={"question": item.input},
-            expected_output={"rubric": item.rubric, "trajectory": item.trajectory, "must_not": item.must_not},
-            metadata={"tags": item.tags},
+            expected_output={
+    "rubric": item.rubric,
+    "trajectory": item.trajectory,
+    "must_not": item.must_not,
+    "expected_language": item.expected_language,
+},
+metadata={"tags": item.tags},
         )
 
 

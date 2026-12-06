@@ -8,6 +8,7 @@ from agrivibe.service.language import (
     LanguageAnalysis,
     LanguageService,
     find_missing_values,
+    load_farm_glossary,
 )
 from agrivibe.service.chatting import ChatService
 
@@ -378,3 +379,13 @@ def test_detects_missing_duplicate_numbers():
     missing = find_missing_values(original, translated)
 
     assert missing == ["20"]
+
+def test_loads_editable_farm_glossary():
+    glossary = load_farm_glossary()
+
+    assert len(glossary) == 10
+
+    for term in glossary:
+        assert term["english"]
+        assert term["sinhala"]
+        assert term["singlish"]
