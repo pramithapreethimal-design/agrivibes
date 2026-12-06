@@ -9,7 +9,7 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 from pypdf import PdfReader
 
 from agrivibe.core.reranker import Reranker
-from agrivibe.db.vectorstore import Category, search_chunks
+from agrivibe.db.vectorstore import Category, DocumentScope, search_chunks
 from datetime import date
 
 from agrivibe.models.knowledge import (
@@ -134,20 +134,18 @@ class KnowledgeService:
             pages=len(pages),
             chunks=len(chunks),
         )
+    def search(
+        self,
+        query: str,
+        k: int,
+        category: Category | None = None,
+        rerank: bool = True,
+        document_scope: DocumentScope = "current",
+    ) -> SearchResponse:
+        """Runs a scoped vector search, then optionally reranks the hits."""
 
-    def search(self, query: str, k: int, category: Category | None = None, rerank: bool = True) -> SearchResponse:
-        """Runs a vector search, then reranks the hits with the cross-encoder. No chat model is involved.
-
-        Args:
-            query: The text to search for.
-            k: The number of hits to return.
-            category: If set, only chunks tagged with this category are searched.
-            rerank: If False, skips the cross-encoder and keeps the vector order.
-
-        Returns:
-            The hits with their metadata, similarity scores and rerank scores, best match first.
-        """
         reranker = self.reranker if rerank else None
+
         hits = [
             SearchHit(
                 id=doc.id or "",
@@ -158,6 +156,14 @@ class KnowledgeService:
                 score=score,
                 rerank_score=doc.metadata.get("rerank_score"),
             )
-            for doc, score in search_chunks(self.vector_store, query, k, category, reranker)
+            for doc, score in search_chunks(
+                self.vector_store,
+                query,
+                k,
+                category,
+                reranker,
+                document_scope=document_scope,
+            )
         ]
+
         return SearchResponse(hits=hits)

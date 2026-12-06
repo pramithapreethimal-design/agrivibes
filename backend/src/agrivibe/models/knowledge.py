@@ -6,7 +6,12 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from agrivibe.db.vectorstore import Category
+from agrivibe.db.vectorstore import Category, DocumentScope
+
+document_scope: DocumentScope = Field(
+    default="current",
+    description="Which document versions to search: current, historical, or all.",
+)
 
 DocumentStatus = Literal["current", "old"]
 
@@ -28,6 +33,10 @@ class SearchRequest(BaseModel):
 
     query: str = Field(min_length=1)
     category: Category | None = None
+    document_scope: DocumentScope = Field(
+    default="current",
+    description="Which document versions to search: current, historical, or all.",
+)
     k: int = Field(default=4, ge=1, le=20)
     rerank: bool = Field(
         default=True,

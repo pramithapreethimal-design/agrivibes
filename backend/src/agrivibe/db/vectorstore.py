@@ -12,6 +12,7 @@ from agrivibe.core.reranker import Reranker, rerank
 # The three document classes FieldOracle serves. Every chunk stores one of these
 # in its metadata, so a search can be limited to a single class.
 Category = Literal["cultivation_guide", "policy", "farm_record"]
+DocumentScope = Literal["current", "historical", "all"]
 
 
 def create_vector_store(settings: Settings) -> PineconeVectorStore:
@@ -49,6 +50,7 @@ def search_chunks(
     k: int,
     category: Category | None = None,
     reranker: Reranker | None = None,
+    document_scope: DocumentScope = "current",
 ) -> list[tuple[Document, float]]:
     """Returns the chunks closest to a query.
 
@@ -67,7 +69,19 @@ def search_chunks(
     Returns:
         Up to k (document, similarity score) pairs, best match first.
     """
-    search_filter = {"category": category} if category else None
+    
+    search_filter = {}
+
+    if category:
+        search_filter["category"] = category
+
+    if document_scope == "current":
+        search_filter["status"] = "current"
+    elif document_scope == "historical":
+        search_filter["status"] = "old"
+
+    if not search_filter:
+        search_filter = None
     fetch_k = max(reranker.candidates, k) if reranker else k
     hits = vector_store.similarity_search_with_score(query, k=fetch_k, filter=search_filter)
     return rerank(reranker, query, hits, k)

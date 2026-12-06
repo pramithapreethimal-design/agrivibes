@@ -44,8 +44,13 @@ def index_document(
     except ValueError as error:
         raise HTTPException(status_code=422, detail=str(error)) from error
 
-
 @router.post("/search")
 def search(request: SearchRequest, service: Service) -> SearchResponse:
     """Vector search, then rerank. No chat model involved."""
-    return service.search(request.query, request.k, request.category, request.rerank)
+    return service.search(
+        request.query,
+        request.k,
+        request.category,
+        request.rerank,
+        document_scope=request.document_scope,
+    )
