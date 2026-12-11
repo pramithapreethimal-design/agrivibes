@@ -1,3 +1,4 @@
+
 name: agrivibes
 
 services:
@@ -8,9 +9,11 @@ services:
 
   backend:
     build: ./backend
-    env_file: .env
+    env_file:
+      - .env
+      - ./backend/.env
     environment:
-      FIELDSAT_URL: http://fieldsat:8001/mcp
+      FIELDSAT_URL: "http://fieldsat:8001/mcp"
       LANGFUSE_ENVIRONMENT: ${LANGFUSE_ENVIRONMENT:-production}
     depends_on:
       fieldsat:
@@ -20,8 +23,8 @@ services:
   frontend:
     build: ./frontend
     environment:
-      AGRIVIBE_API: http://backend:8000
-      AGRIVIBE_BACKEND_MODE: lesson2
+      AGRIVIBE_API: "http://backend:8000"
+      AGRIVIBE_BACKEND_MODE: "fullstack"
       AGRIVIBE_TIMEOUT: "180"
     depends_on:
       backend:

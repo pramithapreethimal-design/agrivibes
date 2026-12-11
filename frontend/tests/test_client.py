@@ -2,6 +2,7 @@ import json
 
 import httpx
 import pytest
+import settings
 
 from api.client import AgriVibeClient, BackendUnavailable, ConversationNotFound
 
@@ -34,7 +35,7 @@ def client_answering(handler) -> AgriVibeClient:
     return AgriVibeClient("http://agrivibe.test", transport=httpx.MockTransport(handler))
 
 
-def test_chat_never_sends_who_the_farmer_is():
+def test_chat_sends_configured_farmer_id():
     sent = {}
 
     def handler(request: httpx.Request) -> httpx.Response:
@@ -43,11 +44,19 @@ def test_chat_never_sends_who_the_farmer_is():
 
     reply = client_answering(handler).chat("Is my Minneriya field stressed?")
 
-    assert sent == {"path": "/chat", "body": {"message": "Is my Minneriya field stressed?", "thread_id": None}}
+    assert sent == {
+        "path": "/chat",
+        "body": {
+            "message": "Is my Minneriya field stressed?",
+            "user_id": settings.FARMER_ID,
+            "thread_id": None,
+        },
+    }
     assert reply.thread_id == "thread-1" and reply.seconds == 23.6
     assert reply.findings["farm_context"].ok
-    assert not reply.findings["weather"].ok  # empty data means the specialist failed
+    assert not reply.findings["weather"].ok
     assert reply.findings["knowledge"].sources[0].source == "CG-06.pdf"
+
 
 
 def test_threads_are_listed_read_and_deleted():
