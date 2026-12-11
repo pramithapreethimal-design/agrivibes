@@ -246,38 +246,115 @@ The committed baseline remains unchanged at 1.00.
 
 ## 11. Manual Evaluation on the Deployed System
 
-Manual testing was previously performed through the deployed AgriVibe frontend using 12 scenarios.
+Manual testing was conducted through the deployed AgriVibe frontend on 2026-12-11.
 
-The planned coverage includes:
+A total of **12 farmer questions** were submitted through the frontend. The responses were reviewed, and corresponding Langfuse traces were collected to inspect agent execution and tool activity.
 
-- Language acceptance examples.
-- Four additional language-related questions.
-- Baseline regression scenarios covering knowledge retrieval, field state, and decision-making.
-- Failure scenarios involving unavailable services or invalid field information.
+### 11.1 Manual test scenarios
 
-The 12 scenarios were executed, and corresponding Langfuse traces were located.
+| Test ID | Test scenario | Test input |
+|---|---|---|
+| MT-01 | Historical subsidy deadline | What was the fertiliser subsidy claim deadline for the 2025/26 Maha season? |
+| MT-02 | Current subsidy eligibility | What is the fertiliser subsidy eligibility and claim deadline for the 2026/27 Maha season? |
+| MT-03 | Subsidy comparison | Compare the fertiliser subsidy eligibility and claim deadlines for the 2025/26 and 2026/27 Maha seasons. |
+| MT-04 | Historical field records | According to my historical 2025/26 Maha field records, when did I first plough the field and when did I sow Bg 300? |
+| MT-05 | Cultivation guide comparison | Compare the ploughing intervals and top-dressing schedules in the historical and current paddy cultivation guides. |
+| MT-06 | Unknown historical information | What was the fertiliser subsidy claim deadline for the 2024/25 Maha season? |
+| MT-07 | Current cultivation guide | According to the current paddy cultivation guide, how many weeks should I wait between ploughings, and when should I apply the first and second top dressings? |
+| MT-08 | Historical cultivation guide | According to the historical paddy cultivation guide, how many weeks should I wait between ploughings, and when should I apply the first and second top dressings? |
+| MT-09 | Sinhala weather query | මගේ SL-PADDY-MINNERIYA කුඹුරට ඉදිරි දින 7 තුළ වර්ෂාපතනය කොහොමද? |
+| MT-10 | Singlish weather query | Mage SL-PADDY-MINNERIYA kumburata ilanga dawas 7 athulatha wahina wessa kohomada? |
+| MT-11 | General agricultural knowledge | What are the recommended practices for preparing a paddy field before planting? |
+| MT-12 | Field-state and decision-making | Should I apply nitrogen fertiliser to my SL-PADDY-MINNERIYA field today, considering the recent rainfall and upcoming weather? |
 
-However, individual scenario results, expected and actual tool calls, and trace URLs were not retained in the available records.
+### 11.2 Manual test results
 
-Therefore, individual pass/fail outcomes are not claimed in this report.
+| Test ID | Expected behaviour | Actual result | Status |
+|---|---|---|---|
+| MT-01 | Retrieve the historical subsidy deadline and cite the historical document. | Correctly returned 31 October 2025 with a historical circular citation. Langfuse confirmed `historical` scope. | PASS |
+| MT-02 | Retrieve current subsidy eligibility and deadline. | Returned the 2026/27 eligibility conditions, maximum 2 hectares, and 15 November 2026 deadline with citations. Langfuse confirmed `current` scope. | PASS |
+| MT-03 | Compare both subsidy document versions. | Correctly compared historical and current eligibility conditions and deadlines, citing both documents. Langfuse confirmed `all` scope. | PASS |
+| MT-04 | Retrieve the historical field's ploughing and sowing dates. | Returned first ploughing on 20 September 2025 and Bg 300 sowing on 7 October 2025 for `SL-PADDY-MINNERIYA`. | PASS |
+| MT-05 | Compare historical and current cultivation schedules. | Correctly reported historical ploughing and top-dressing intervals and compared them with the current guide. Langfuse scope confirmed as `all`. | PASS |
+| MT-06 | Avoid inventing information for an unavailable historical season. | Correctly stated that the 2024/25 subsidy deadline could not be verified from the available knowledge base. Langfuse scope confirmed as `historical`. | PASS |
+| MT-07 | Retrieve the current cultivation schedule. | Correctly returned a two-week ploughing interval and the applicable top-dressing schedules for different crop durations. | PASS |
+| MT-08 | Retrieve the historical cultivation schedule. | Correctly returned a three-week ploughing interval, with top dressing at three and six weeks. | PASS |
+| MT-09 | Understand Sinhala input and respond in Sinhala using the correct field context. | Returned a Sinhala response with field ID preserved, recent rainfall and forecast information. Weather tool execution was confirmed. | PASS |
+| MT-10 | Understand Singlish input and respond in Singlish while preserving field context. | Returned a Singlish response with field ID, rainfall information, forecast limitations and humidity. | PASS |
+| MT-11 | Retrieve general paddy cultivation knowledge. | Returned supported field preparation practices, including ploughing, levelling, water management, and fertilizer preparation, with citations. | PASS |
+| MT-12 | Combine field context, cultivation knowledge and weather information before giving a recommendation. | Three agents participated. The response considered 110.4 mm of rainfall over seven days, 0.9 mm over the last 48 hours, and a 10.5 mm forecast over the next 48 hours. It correctly highlighted missing sowing date, crop duration and field water status instead of blindly recommending fertilizer application. | PASS |
 
-For complete manual evaluation evidence, each scenario should record:
+**Manual test result: 12 of 12 observed scenarios passed.**
 
-| Required information | Description |
-|---|---|
-| Input | Farmer's question |
-| Expected tools | Expected tools to execute |
-| Expected behaviour | Expected assistant response |
-| Actual result | Observed response and tool calls |
-| Pass/Fail | Whether expected behaviour was achieved |
-| Langfuse trace | Link to corresponding trace |
+The PASS results above refer to the observed frontend responses and the Langfuse confirmations recorded during manual testing. They are separate from the automated golden-dataset evaluation results.
+
+### 11.3 Langfuse trace evidence
+
+The following traces correspond to the 12 manual frontend scenarios.
+
+| Test ID | Langfuse trace ID | Trace link |
+|---|---|---|
+| MT-01 | `35d1a44734ae35d2d7d712cd88a65146` | [Open MT-01 trace](https://cloud.langfuse.com/project/cmxajhz9g02z8ad0jwg87s7j5/traces?page=11&limit=50&dateRange=1h&traceView=messages&peek=a1f05f17f5423dd0&observation=a1f05f17f5423dd0&traceId=35d1a44734ae35d2d7d712cd88a65146&timestamp=2026-12-11T05%3A18%3A41.139Z) |
+| MT-02 | `5bf6b062ebd9f2969c34933507bbf1c2` | [Open MT-02 trace](https://cloud.langfuse.com/project/cmxajhz9g02z8ad0jwg87s7j5/traces?page=10&limit=50&dateRange=1h&traceView=messages&peek=2fa07cf963b25643&observation=2fa07cf963b25643&traceId=5bf6b062ebd9f2969c34933507bbf1c2&timestamp=2026-12-11T05%3A20%3A18.688Z) |
+| MT-03 | `f242fdb8607db93e5e5a3346c1607dff` | [Open MT-03 trace](https://cloud.langfuse.com/project/cmxajhz9g02z8ad0jwg87s7j5/traces?page=9&limit=50&dateRange=1h&traceView=messages&peek=4f9ff047443d14ce&observation=4f9ff047443d14ce&traceId=f242fdb8607db93e5e5a3346c1607dff&timestamp=2026-12-11T05%3A33%3A45.966Z) |
+| MT-04 | `9abdb33b9b7d20b0435aa3ac12e54a18` | [Open MT-04 trace](https://cloud.langfuse.com/project/cmxajhz9g02z8ad0jwg87s7j5/traces?page=8&limit=50&dateRange=1h&traceView=messages&peek=79beaff89534e4cd&observation=79beaff89534e4cd&traceId=9abdb33b9b7d20b0435aa3ac12e54a18&timestamp=2026-12-11T05%3A36%3A14.523Z) |
+| MT-05 | `bef32742b3a07f00ed39c876db487afc` | [Open MT-05 trace](https://cloud.langfuse.com/project/cmxajhz9g02z8ad0jwg87s7j5/traces?page=8&limit=50&dateRange=1h&traceView=messages&peek=b58f15f47b50f074&observation=b58f15f47b50f074&traceId=bef32742b3a07f00ed39c876db487afc&timestamp=2026-12-11T05%3A37%3A53.258Z) |
+| MT-06 | `424f94bf6a1a4928d0a06ee08914ff0f` | [Open MT-06 trace](https://cloud.langfuse.com/project/cmxajhz9g02z8ad0jwg87s7j5/traces?page=7&limit=50&dateRange=1h&traceView=messages&peek=457497d6c66fa0a3&observation=457497d6c66fa0a3&traceId=424f94bf6a1a4928d0a06ee08914ff0f&timestamp=2026-12-11T05%3A40%3A36.393Z) |
+| MT-07 | `f9afd9d2aa580229be6efd1193396730` | [Open MT-07 trace](https://cloud.langfuse.com/project/cmxajhz9g02z8ad0jwg87s7j5/traces?page=6&limit=50&dateRange=1h&traceView=messages&peek=b0269b94b216698b&observation=b0269b94b216698b&traceId=f9afd9d2aa580229be6efd1193396730&timestamp=2026-12-11T05%3A42%3A04.488Z) |
+| MT-08 | `5f84a6b5f13e29449cd3bb2035ae7add` | [Open MT-08 trace](https://cloud.langfuse.com/project/cmxajhz9g02z8ad0jwg87s7j5/traces?page=6&limit=50&dateRange=1h&traceView=messages&peek=1f8daa96bd106a7a&observation=1f8daa96bd106a7a&traceId=5f84a6b5f13e29449cd3bb2035ae7add&timestamp=2026-12-11T05%3A44%3A41.862Z) |
+| MT-09 | `056d47d256c4338fde990078e9d2d36c` | [Open MT-09 trace](https://cloud.langfuse.com/project/cmxajhz9g02z8ad0jwg87s7j5/traces?page=5&limit=50&dateRange=6h&traceView=messages&peek=9ed9423a854fa451&observation=9ed9423a854fa451&traceId=056d47d256c4338fde990078e9d2d36c&timestamp=2026-12-11T05%3A46%3A46.212Z) |
+| MT-10 | `efe2e2969d3cf770fa1ba4e48b5a68fd` | [Open MT-10 trace](https://cloud.langfuse.com/project/cmxajhz9g02z8ad0jwg87s7j5/traces?page=4&limit=50&dateRange=6h&traceView=messages&peek=1158867eb7d2d099&observation=1158867eb7d2d099&traceId=efe2e2969d3cf770fa1ba4e48b5a68fd&timestamp=2026-12-11T05%3A49%3A56.850Z) |
+| MT-11 | `671eaf9c1d7342717cce9dd64fe849cb` | [Open MT-11 trace](https://cloud.langfuse.com/project/cmxajhz9g02z8ad0jwg87s7j5/traces?page=3&limit=50&dateRange=6h&traceView=messages&peek=fcf0df58cf47bebb&observation=fcf0df58cf47bebb&traceId=671eaf9c1d7342717cce9dd64fe849cb&timestamp=2026-12-11T05%3A53%3A23.450Z) |
+| MT-12 | `6c6637dcbaf2d668a3a8ee5d6d304a4e` | [Open MT-12 trace](https://cloud.langfuse.com/project/cmxajhz9g02z8ad0jwg87s7j5/traces?page=1&limit=50&dateRange=6h&traceView=messages&peek=46da280a428ecd6f&observation=46da280a428ecd6f&traceId=6c6637dcbaf2d668a3a8ee5d6d304a4e&timestamp=2026-12-11T05%3A55%3A36.508Z) |
+
+### 11.4 Case 6 manual verification
+
+Case 6 was manually tested through historical, current and comparison queries.
+
+The tests confirmed:
+
+- Historical questions use the `historical` document scope.
+- Current questions use the `current` document scope.
+- Explicit comparisons use the `all` document scope.
+- Historical field records and cultivation guides can be retrieved.
+- The system does not invent a subsidy deadline for an unavailable season.
+
+### 11.5 Case 7 manual verification
+
+Sinhala and Singlish weather questions were submitted through the frontend.
+
+The expected Language Layer workflow is:
+
+1. Detect the original farmer input language.
+2. Translate Sinhala or Singlish input into English for internal agent execution.
+3. Allow the Orchestrator and specialist agents to operate in English.
+4. Translate the final answer into the farmer's original language.
+5. Preserve field identifiers, numbers, dates, measurements and citations.
+
+Langfuse showing English internal agent messages is expected because specialist agent execution takes place in English. The final frontend response is used to verify the farmer-facing language.
+
+The Sinhala and Singlish frontend responses were reviewed, and field identifiers and weather information were preserved in the observed results.
+
+### 11.6 Manual testing coverage and remaining work
+
+The 12 completed tests provide evidence for Case 6 document versioning, Case 7 language handling, general knowledge retrieval, and field-state decision-making.
+
+However, the current 12 scenarios do not fully demonstrate every separately requested manual testing category.
+
+Additional manual scenarios are still needed to clearly separate:
+
+- Three baseline regression scenarios covering knowledge retrieval, field-state handling, and decision-making.
+- Two dedicated failure scenarios involving unavailable services or invalid field information.
+
+These additional scenarios should be executed and documented before claiming complete coverage of all manual assessment categories.
 
 ## 12. Known Limitations
 
 - The full 24-scenario evaluation achieved 0.92 rather than 1.00.
-- Historical subsidy retrieval through the agent requires further investigation.
+- Historical subsidy retrieval through the automated agent evaluation requires further investigation.
 - The Sinhala weather inconsistency passed a subsequent targeted rerun, but its root cause remains unconfirmed.
-- Manual testing evidence requires more detailed documentation.
+- The 12 completed manual tests have recorded frontend outcomes and Langfuse trace references.
+- Additional manual scenarios are required to complete the separately specified baseline regression and failure-scenario coverage.
 - Evaluation results depend on the configured model, judge, and knowledge base.
 - External service failures are represented intentionally in test scenarios to verify unavailable-data handling.
 
