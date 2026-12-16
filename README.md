@@ -120,3 +120,16 @@ uv run python scripts/traffic.py --url http://localhost:8000
 | [Backend README](backend/README.md) | Backend setup, architecture, RAG implementation, agents and Langfuse integration |
 | [Evaluation Framework](backend/docs/evaluation.md) | Golden dataset, automated evaluation, Case 6 and Case 7 results, manual evaluation and Langfuse evidence |
 | [AWS Deployment Guide](backend/docs/deployment.md) | Deployment architecture, production configuration, security, verification, monitoring and teardown |
+
+## Demo Video
+
+The AgriVibe project demonstration video covers the system architecture, main features, and the two implemented extensions:
+
+- **Case 6 – Document Versioning:** Demonstrates current and historical document retrieval.
+- **Case 7 – Multilingual Support:** Demonstrates English, Sinhala Unicode, and Singlish support.
+- **AWS Deployment:** Demonstrates the deployed application.
+- **Langfuse Monitoring:** Shows AI execution traces and monitoring.
+
+**Watch the AgriVibe Demo:**
+
+[AgriVibe – Project Demonstration](https://www.youtube.com/watch?v=7FwJWrzUMqI)
