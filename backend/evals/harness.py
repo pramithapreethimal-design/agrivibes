@@ -27,10 +27,8 @@ from agrivibe.core.guardrails import (
 )
 from agrivibe.core.llm import create_chat_model
 from agrivibe.service.chatting import ChatService
-from tests.fakes import FakeVectorStore, load_fake_fieldsat
-
-from agrivibe.service.chatting import ChatService
 from agrivibe.service.language import LanguageService
+from tests.fakes import FakeVectorStore, load_fake_fieldsat
 
 GOLDEN = Path(__file__).parent / "golden.jsonl"
 MAX_STEPS = 10  # orchestrator tool calls in one turn

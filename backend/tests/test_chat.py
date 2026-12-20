@@ -22,7 +22,6 @@ from agrivibe.service.language import LanguageAnalysis, LanguageService
 from tests.conftest import upload
 from tests.fakes import ScriptedChatModel, load_fake_fieldsat
 
-
 MINNERIYA = "SL-PADDY-MINNERIYA"
 
 REQUIREMENTS = {

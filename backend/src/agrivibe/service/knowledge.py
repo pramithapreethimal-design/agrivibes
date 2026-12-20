@@ -1,5 +1,6 @@
 import hashlib
 import re
+from datetime import date
 from io import BytesIO
 from pathlib import Path
 
@@ -10,8 +11,6 @@ from pypdf import PdfReader
 
 from agrivibe.core.reranker import Reranker
 from agrivibe.db.vectorstore import Category, DocumentScope, search_chunks
-from datetime import date
-
 from agrivibe.models.knowledge import (
     DocumentStatus,
     IndexResponse,

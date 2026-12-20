@@ -1,8 +1,7 @@
-from tests.conftest import upload
 from pathlib import Path
 
 from agrivibe.db.vectorstore import search_chunks
-
+from tests.conftest import upload
 
 SAMPLES = Path(__file__).parent.parent / "samples"
 OLD_DOCUMENTS = Path(__file__).parent.parent / "corpus_extra"

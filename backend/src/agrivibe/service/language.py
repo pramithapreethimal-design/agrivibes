@@ -3,14 +3,12 @@
 import json
 import logging
 import re
-
 from collections import Counter
 from importlib.resources import files
 from typing import Literal
 
 from langchain_core.language_models import BaseChatModel
 from pydantic import BaseModel, Field
-
 
 logger = logging.getLogger(__name__)
 

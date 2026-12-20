@@ -4,13 +4,13 @@ from types import SimpleNamespace
 
 from langchain_core.messages import AIMessage, HumanMessage
 
+from agrivibe.service.chatting import ChatService
 from agrivibe.service.language import (
     LanguageAnalysis,
     LanguageService,
     find_missing_values,
     load_farm_glossary,
 )
-from agrivibe.service.chatting import ChatService
 
 
 class FakeAnalyzer:
